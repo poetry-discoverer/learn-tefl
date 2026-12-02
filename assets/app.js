@@ -72,11 +72,14 @@ function refreshHeader(){
   flushToasts(); renderBadges(); a11y();
   document.querySelectorAll('[data-overall]').forEach(el=>{
     const ids = (el.getAttribute('data-overall')||'').split(',').filter(Boolean);
-    const done = ids.filter(id=>s.done[id]).length;
-    const pct = ids.length ? Math.round(done/ids.length*100) : 0;
+    const groups = {};
+    ids.forEach(id=>{ const m=id.match(/^(.*-\d+)[a-z]$/); const b=m?m[1]:id; (groups[b]=groups[b]||[]).push(id); });
+    const gl = Object.keys(groups).map(b=>groups[b]);
+    const done = gl.filter(g=>g.every(id=>s.done[id])).length;
+    const pct = gl.length ? Math.round(done/gl.length*100) : 0;
     const bar = el.querySelector('.bar>i'); if(bar) bar.style.width = pct+'%';
     const lab = el.querySelector('[data-pct]'); if(lab) lab.textContent = pct+'%';
-    const cnt = el.querySelector('[data-count]'); if(cnt) cnt.textContent = done+' من '+ids.length;
+    const cnt = el.querySelector('[data-count]'); if(cnt) cnt.textContent = done+' من '+gl.length;
   });
 }
 
