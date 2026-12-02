@@ -241,10 +241,12 @@ function render0(){
   else if(s.t==='recall'){ h+='<div class="pl-q">'+s.q+'</div><div class="pl-hint" style="color:#666;margin-bottom:10px">اكتب إجابتك بإيدك الأول، وبعدين اضغط.</div><textarea class="pl-write" id="plrw" placeholder="اكتب إجابتك هنا… بتتحفظ عندك"></textarea><button class="pl-next" id="plshow" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">اعرض الإجابة النموذجية</button><div id="plfb"></div>'; }
   else if(s.t==='write'){ h+='<div class="pl-q">'+s.q+'</div>'+(s.a?'<div id="plmodel"></div>':'')+'<textarea class="pl-write" id="plw" placeholder="اكتب إجابتك هنا… بتتحفظ عندك"></textarea>'+(s.a?'<button class="pl-next" id="plsub" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">سلّم إجابتي وقارنها</button><button class="pl-btn2" id="plshowm" style="margin-top:8px">اعرض الإجابة النموذجية</button>':'')+'<div class="pl-nav"'+(s.a?' style="display:none" id="plnavw"':'')+'>'+(idx>0?'<button class="pl-back" aria-label="رجوع">→</button>':'')+'<button class="pl-next" id="plnext">التالي</button></div>'; }
   else if(s.t==='end'){
-    const pdf=M.pdf&&M.pdf[LID];
+    const pdf=M.pdf&&(M.pdf[LID]||M.pdf[LID.replace(/[a-f]$/,'')]);
     h+='<div class="big">🏆</div><h2>برافو! خلصت الدرس</h2><div class="xps">⭐ كسبت '+gained+' نقطة في الدرس ده</div>';
-    h+=pdf?'<a class="pl-btn2" href="/poetry-journey-pdf/pdf/'+pdf+'" target="_blank" rel="noopener">📄 حمّل PDF الدرس كامل بالتمارين</a>':'<div class="pl-btn2 off">📄 PDF الدرس كامل بالتمارين — قريبًا</div>';
+    if(!gained) h+='<div class="pl-hint" style="color:#58a700;font-weight:800;margin-top:6px">ولا يهمك 💪 إنك خلّصت الدرس ده إنجاز بحد ذاته — راجع وجرّب تاني وهتشوف الفرق.</div>';
+    h+=pdf?'<a class="pl-btn2" href="../pdf/'+pdf+'" target="_blank" rel="noopener">📄 حمّل PDF الدرس كامل بالتمارين</a>':'<div class="pl-btn2 off">📄 PDF الدرس كامل بالتمارين — قريبًا</div>';
     if(s.teaser) h+='<div class="pl-text" style="font-size:20px;line-height:1.9;margin:8px 0">'+s.teaser+'</div>';
+    try{ const _na=[].find.call(document.querySelectorAll('.navrow a'),function(a){return /الجزء اللي بعده/.test(a.textContent)}); if(_na) h+='<a class="pl-next" href="'+_na.getAttribute('href')+'" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">كمّل الجزء التاني ⬅</a>'; }catch(e){}
     h+='<button class="pl-next" id="plfin">أنهي الدرس ✅</button><button class="pl-btn2" id="plrest"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.18em;margin:0 .4em"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>ابدأ الدرس من الأول</button>';
     if(s.extra) h+='<div class="pl-src">'+s.extra+'</div>';
   }
@@ -309,7 +311,7 @@ render();
 (function(){ if(!('caches' in window)) return; const head=document.getElementById('lhead'); if(!head) return;
   const SITE=({'poetry-journey':'poetry-offline','learn-tefl':'tefl-offline','tefl-practical':'tefl2-offline'})[location.pathname.split('/')[1]]||'__nosite-offline'
   const CN=SITE;
-  const urls=()=>{ const u=[location.pathname]; const pdf=M.pdf&&M.pdf[LID]; if(pdf&&location.pathname.split('/')[1]==='poetry-journey') u.push(new URL('/poetry-journey-pdf/pdf/'+pdf,location.href).pathname);
+  const urls=()=>{ const u=[location.pathname]; const pdf=M.pdf&&(M.pdf[LID]||M.pdf[LID.replace(/[a-f]$/,'')]); if(pdf&&location.pathname.split('/')[1]==='poetry-journey') u.push(new URL('/poetry-journey-pdf/pdf/'+pdf,location.href).pathname);
     S.forEach(x=>{ if(x.a&&M.audio&&M.audio[x.a]&&!/^data:/.test(M.audio[x.a])) u.push(/^\//.test(M.audio[x.a])?M.audio[x.a]:new URL('../audio/'+M.audio[x.a],location.href).pathname); });
     return Array.from(new Set(u)); };
   const b=document.createElement('button'); b.className='pdf-link'; b.style.cssText='cursor:pointer;font-family:inherit;font-size:inherit;margin-inline-start:8px'; head.appendChild(b);
