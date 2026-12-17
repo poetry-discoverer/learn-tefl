@@ -63,7 +63,7 @@ function exam(set,pool,full){ const n=full?pool.length:Math.min(20,pool.length),
     document.getElementById('qagain').onclick=()=>exam(set,pool,full); }
   tm=setInterval(()=>{ left--; const t=document.getElementById('qt'); if(t) t.textContent=fmt(Math.max(left,0)); if(left<=0){ clearInterval(tm); inToast('⏱ انتهى الوقت'); finish(); } },1000);
   show(); }
-function practiceList(k){ const d=due(), inP=d.filter(b=>k==='all'||b.c===k), ids={}; inP.forEach(b=>ids[b.id]=1); return shuf(inP).concat(shuf(pool(k)).filter(b=>!ids[b.id])); }
+function practiceList(k){ return shuf(pool(k)); }
 function pool(set){ return set==='all'?BANK:BANK.filter(b=>b.c===set); }
 function examHome(){ const s=S(); const sets=SITE.sets;
   let h='<div class="lesson-head"><div class="emoji"><span class="em">📝</span></div><h1>الامتحانات<span class="h1-en" dir="ltr">Exams</span></h1><p style="color:var(--ink-soft)">تدريب بتصحيح فوري وشرح لكل إجابة، أو امتحان تجريبي بوقت. نتيجتك بتتحفظ.</p></div>';
